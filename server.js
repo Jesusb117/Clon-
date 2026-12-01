@@ -9,7 +9,8 @@ const ANTHROPIC_KEY = process.env.ANTHROPIC_API_KEY;
 const OPENAI_KEY = process.env.OPENAI_API_KEY;
 const GROQ_KEY = process.env.GROQ_API_KEY;
 const GEMINI_KEY = process.env.GEMINI_API_KEY;
-const PROVIDER = GEMINI_KEY ? "gemini" : GROQ_KEY ? "groq" : ANTHROPIC_KEY ? "anthropic" : OPENAI_KEY ? "openai" : null;
+const OPENROUTER_KEY = process.env.OPENROUTER_API_KEY;
+const PROVIDER = OPENROUTER_KEY ? "openrouter" : GEMINI_KEY ? "gemini" : GROQ_KEY ? "groq" : ANTHROPIC_KEY ? "anthropic" : OPENAI_KEY ? "openai" : null;
 
 const json = (res, code, obj) => {
   res.writeHead(code, { "Content-Type": "application/json; charset=utf-8" });
@@ -60,7 +61,19 @@ async function askGemini(model, system, messages) {
   return d.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "";
 }
 
+async function askOpenRouter(system, messages) {
+  const r = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${OPENROUTER_KEY}`, "Content-Type": "application/json", "X-Title": "CLON" },
+    body: JSON.stringify({ model: process.env.OPENROUTER_MODEL || "openrouter/free", temperature: 0.9, max_tokens: 700, messages: [{ role: "system", content: system }, ...messages] })
+  });
+  const d = await r.json();
+  if (!r.ok) throw new Error(d.error?.message || r.status);
+  return d.choices?.[0]?.message?.content || "";
+}
+
 async function askAI(system, messages) {
+  if (PROVIDER === "openrouter") return askOpenRouter(system, messages);
   if (PROVIDER === "gemini") {
     const main = process.env.GEMINI_MODEL || "gemini-2.5-flash";
     try { return await askGemini(main, system, messages); }
@@ -111,7 +124,7 @@ const server = http.createServer(async (req, res) => {
   }
   if (req.method === "GET" && req.url === "/api/health") return json(res, 200, { ai: !!PROVIDER, provider: PROVIDER });
   if (req.method === "POST" && req.url === "/api/chat") {
-    if (!PROVIDER) return json(res, 503, { error: "Falta configurar GEMINI_API_KEY en el servidor." });
+    if (!PROVIDER) return json(res, 503, { error: "Falta configurar OPENROUTER_API_KEY en el servidor." });
     const ip = req.headers["x-forwarded-for"]?.split(",")[0].trim() || req.socket.remoteAddress;
     if (limited(ip)) return json(res, 429, { error: "Demasiados mensajes seguidos. Espera un momento." });
     let raw = "";
@@ -129,7 +142,7 @@ const server = http.createServer(async (req, res) => {
       return json(res, 200, { reply: reply || "Me quedé pensando y no pude formular una respuesta. ¿Lo intentas otra vez?" });
     } catch (err) {
       console.error("AI error:", err.message);
-      return json(res, 502, { error: "La IA no pudo responder. Revisa la clave, el modelo y el saldo/límites de tu cuenta API." });
+      return json(res, 502, { error: "La IA no pudo responder (" + String(err.message).slice(0, 140) + "). Revisa la clave y los límites del proveedor." });
     }
   }
   res.writeHead(404); res.end("No encontrado");
