@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d19"><title>CLON — Máquina de clonación</title>
+<style>
+:root{--bg:#080d19;--panel:#111b30;--line:#293957;--cyan:#57eee0;--violet:#a58cff;--text:#eff6ff;--muted:#94a6c2}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 15% 0%,#1b3154 0,transparent 40%),radial-gradient(ellipse at 90% 90%,#271b4a 0,transparent 36%),var(--bg);color:var(--text);font-family:Inter,system-ui,Segoe UI,sans-serif}
+.shell{width:min(1080px,calc(100% - 30px));margin:auto;padding:25px 0 40px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:30px}.brand{font-weight:950;letter-spacing:4px;font-size:23px;display:flex;align-items:center;gap:11px}.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,var(--cyan),var(--violet));display:grid;place-items:center;color:#07121d;font-size:23px}.pill{border:1px solid #57eee055;color:var(--cyan);font-size:10px;letter-spacing:1.5px;padding:8px 11px;border-radius:30px}
+.hero{text-align:center;margin:0 auto 28px;max-width:720px}.eyebrow{font-size:11px;letter-spacing:3px;color:var(--cyan);font-weight:800}.hero h1{font-size:clamp(38px,7vw,64px);line-height:1;margin:13px 0;background:linear-gradient(90deg,#fff,var(--cyan),#c5b4ff);color:transparent;background-clip:text}.hero p{color:var(--muted);line-height:1.6;font-size:14px}
+.layout{display:grid;grid-template-columns:.9fr 1.1fr;gap:18px}.panel{background:linear-gradient(155deg,#14213aee,#0e1729f5);border:1px solid var(--line);border-radius:22px;box-shadow:0 22px 65px #0005}.setup{padding:24px}.panel h2{font-size:17px;margin:0 0 7px}.desc{font-size:13px;color:var(--muted);line-height:1.55;margin:0 0 20px}.field{display:block;font-size:12px;font-weight:750;color:#c5d2e7;margin:15px 0 7px}.input{width:100%;background:#091326;border:1px solid #344866;border-radius:12px;padding:13px;color:var(--text);outline:none;font:inherit;font-size:14px}.input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #57eee019}.primary{width:100%;border:0;border-radius:13px;padding:15px;margin-top:19px;background:linear-gradient(100deg,var(--cyan),#a6b5ff);color:#06121c;font-weight:950;cursor:pointer;letter-spacing:.4px}.primary:disabled{opacity:.55;cursor:wait}.note{font-size:11px;line-height:1.5;color:#8496b2;margin-top:13px}.success{display:none;background:#57eee015;border:1px solid #57eee066;color:#c8fff8;padding:12px;border-radius:12px;font-size:13px;line-height:1.5;margin-top:15px}
+.chat{overflow:hidden;min-height:520px;display:flex;flex-direction:column}.chathead{padding:17px 20px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center}.avatar{width:41px;height:41px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--cyan),var(--violet));color:#08121e;font-size:20px;font-weight:900}.status{font-size:11px;color:var(--muted);margin-top:4px}.messages{padding:19px;display:flex;flex-direction:column;gap:12px;flex:1;overflow:auto;max-height:420px}.welcome{text-align:center;color:var(--muted);margin:auto;font-size:13px;line-height:1.7;max-width:270px}.welcome b{color:var(--text)}.bubble{max-width:86%;padding:12px 14px;border-radius:15px;font-size:13px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}.bot{align-self:flex-start;background:#1b2a45;border:1px solid #304362;border-bottom-left-radius:5px}.me{align-self:flex-end;background:linear-gradient(120deg,#43c9c2,#9484ed);color:#07121c;border-bottom-right-radius:5px}.composer{padding:13px;border-top:1px solid var(--line);display:flex;gap:9px}.composer input{min-width:0;flex:1;background:#091326;border:1px solid #344866;border-radius:12px;padding:12px;color:white;outline:none}.composer button{width:47px;border:0;border-radius:12px;background:var(--cyan);font-size:20px;font-weight:900;color:#07121c;cursor:pointer}.composer :disabled{opacity:.38;cursor:not-allowed}
+.loader{display:none;position:fixed;inset:0;z-index:5;background:#050914ed;backdrop-filter:blur(12px);align-items:center;justify-content:center;padding:24px}.loader.show{display:flex}.lab{text-align:center;width:min(430px,100%);padding:30px 24px;border:1px solid #365171;border-radius:25px;background:linear-gradient(150deg,#14243f,#0b1325);box-shadow:0 0 80px #57eee022}.dna{font-size:65px;display:inline-block;animation:spin 2s linear infinite;filter:drop-shadow(0 0 18px #57eee9)}@keyframes spin{to{transform:rotate(360deg)}}.lab h2{margin:10px 0;color:var(--cyan);letter-spacing:2px}.lab p{font-size:13px;color:var(--muted);min-height:20px}.track{height:9px;background:#263653;border-radius:30px;overflow:hidden;margin:20px 0 9px}.bar{height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--violet));border-radius:30px;transition:width .12s}.percent{font-size:12px;color:var(--cyan);font-variant-numeric:tabular-nums}.footer{text-align:center;color:#647691;font-size:11px;margin-top:22px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.chat{min-height:440px}.messages{max-height:340px}.top{margin-bottom:24px}.setup{padding:20px}}
+</style></head>
+<body>
+<div class="shell">
+<header class="top"><div class="brand"><div class="logo">✳</div>CLON</div><div class="pill">LABORATORIO EXPERIMENTAL</div></header>
+<section class="hero"><div class="eyebrow">✦ DUPLICA TU PERSONALIDAD ✦</div><h1>La máquina de clonación</h1><p>Cuéntanos cómo eres, activa el laboratorio y conoce a tu clon digital. Prepárate para una conversación inesperada. 🧬</p></section>
+<main class="layout">
+<section class="panel setup"><h2>🧬 Configura tu clon</h2><p class="desc">Estos datos ayudan a la IA a interpretar el estilo y la personalidad que quieres darle a tu clon.</p>
+<form id="cloneForm">
+<label class="field" for="name">¿Cuál es tu nombre?</label><input class="input" id="name" maxlength="60" placeholder="Tu nombre..." required>
+<label class="field" for="nickname">¿Qué apodo usas? (opcional)</label><input class="input" id="nickname" maxlength="60" placeholder="Tu apodo...">
+<label class="field" for="mood">¿Cómo es tu personalidad?</label><select class="input" id="mood"><option>Divertida y espontánea</option><option>Tranquila y amable</option><option>Sarcástica y directa</option><option>Curiosa e inteligente</option><option>Tímida pero buena onda</option><option>Extrovertida y energética</option></select>
+<label class="field" for="phrase">Una frase que dices mucho (opcional)</label><input class="input" id="phrase" maxlength="160" placeholder="Ej: no puede ser jajaja">
+<label class="field" for="details">Cuéntale algo más sobre ti (opcional)</label><textarea class="input" id="details" maxlength="500" rows="3" placeholder="Tus gustos, humor, forma de hablar..."></textarea>
+<button class="primary" id="cloneBtn" type="submit">⚡ INICIAR CLONACIÓN</button></form>
+<div class="success" id="success">🎉 <b>¡Felicidades, ahora saluda a tu clon!</b><br>Tu clon digital está listo para conversar.</div>
+<p class="note">🔐 La conversación se procesa mediante un servidor conectado a IA. No introduzcas información privada o contraseñas. El clon es una simulación, no una copia real de una persona.</p>
+</section>
+<section class="panel chat"><div class="chathead"><div class="avatar">?</div><div><b id="cloneTitle">Clon digital</b><div class="status" id="status">● Esperando clonación...</div></div></div>
+<div class="messages" id="messages"><div class="welcome"><div style="font-size:43px">🧪</div><b>Laboratorio en espera</b><br>Completa los datos y pulsa iniciar clonación para crear tu clon.</div></div>
+<form class="composer" id="chatForm"><input id="chatInput" placeholder="Primero crea tu clon..." autocomplete="off" disabled><button id="send" disabled>➤</button></form></section>
+</main><div class="footer">CLON · Experimento ficticio · Ninguna persona fue clonada en el proceso 😄</div></div>
+<div class="loader" id="loader"><div class="lab"><div class="dna">🧬</div><h2>CLONACIÓN EN PROCESO</h2><p id="loadText">Analizando personalidad...</p><div class="track"><div class="bar" id="bar"></div></div><div class="percent" id="percent">0%</div></div></div>
+<script>
+const $=id=>document.getElementById(id);let persona=null,history=[],busy=false,aiOn=false;
+fetch('/api/health').then(r=>r.json()).then(d=>{aiOn=!!d.ai}).catch(()=>{});
+const onlineTxt=()=>aiOn?'● En línea · IA conectada':'● Sin IA: falta configurar la clave API en el servidor';
+const add=(txt,who)=>{const d=document.createElement('div');d.className='bubble '+who;d.textContent=txt;$('messages').appendChild(d);$('messages').scrollTop=$('messages').scrollHeight};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+$('cloneForm').addEventListener('submit',async e=>{
+ e.preventDefault();if(busy)return;
+ const name=$('name').value.trim();if(!name)return;
+ persona={name,nickname:$('nickname').value.trim(),mood:$('mood').value,phrase:$('phrase').value.trim(),details:$('details').value.trim()};
+ busy=true;$('cloneBtn').disabled=true;$('loader').classList.add('show');
+ const stages=['Analizando personalidad...','Copiando sentido del humor...','Sincronizando recuerdos ficticios...','Ensamblando el clon digital...','¡Activando inteligencia artificial!'];
+ for(let i=0;i<=100;i++){ $('bar').style.width=i+'%';$('percent').textContent=i+'%';$('loadText').textContent=stages[Math.min(4,Math.floor(i/21))];await wait(38); }
+ $('loader').classList.remove('show');$('cloneBtn').disabled=false;busy=false;
+ $('cloneTitle').textContent='Clon de '+name;$('status').textContent=onlineTxt();$('messages').innerHTML='';$('success').style.display='block';
+ $('chatInput').disabled=false;$('send').disabled=false;$('chatInput').placeholder='Habla con tu clon...';
+ add(`¡Felicidades, ${name}! 🎉 La clonación fue un éxito. ¡Ahora saluda a tu clon!`,'bot');
+ await wait(500);add(`¡Holaaaa! Soy ${persona.nickname||persona.name}... o sea, tú, pero en versión clon. JAJA. ¿Qué quieres hacer? 😎`,'bot');
+});
+$('chatForm').addEventListener('submit',async e=>{
+ e.preventDefault();const msg=$('chatInput').value.trim();if(!msg||!persona||busy)return;
+ add(msg,'me');$('chatInput').value='';busy=true;$('chatInput').disabled=true;$('send').disabled=true;$('status').textContent='● Tu clon está pensando...';
+ const typing=document.createElement('div');typing.className='bubble bot';typing.textContent='Escribiendo...';$('messages').appendChild(typing);$('messages').scrollTop=$('messages').scrollHeight;
+ history.push({role:'user',content:msg});
+ try{
+  const res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({persona,messages:history})});
+  const data=await res.json();if(!res.ok)throw new Error(data.error||'No se pudo conectar con la IA.');
+  typing.remove();add(data.reply,'bot');history.push({role:'assistant',content:data.reply});
+  if(history.length>24)history=history.slice(-24);
+ }catch(err){typing.remove();add('Uy, tuve un problema conectándome con mi cerebro digital. '+err.message,'bot');history.pop();}
+ finally{busy=false;$('chatInput').disabled=false;$('send').disabled=false;$('status').textContent=onlineTxt();$('chatInput').focus();}
+});
+</script></body></html>
